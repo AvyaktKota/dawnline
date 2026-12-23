@@ -1,7 +1,7 @@
 [project]
-name = "ringrise"
-version = "1.0.0"
-description = "An open-source AI voice agent that phones you every morning, reads you your day, and plans it with you."
+name = "dawnline"
+version = "2.0.0"
+description = "An open-source AI voice agent that phones you to wake you up, and that you can call to plan your day."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"

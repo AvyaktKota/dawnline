@@ -1,14 +1,13 @@
-# Puts the voice agent on LiveKit Cloud. Run it by hand (Actions > Deploy
-# agent > Run workflow) after changing the agent's code or any of its keys.
+# Puts the voice agent on LiveKit Cloud. Runs by itself when the agent's code or
+# config.toml changes; run it by hand (Actions > Deploy agent > Run workflow)
+# after changing any of its keys.
 name: Deploy agent
 
 on:
+  push:
+    branches: [main]
+    paths: [agent.py, alarms.py, repo_store.py, settings.py, voice.py, config.toml, requirements.txt, Dockerfile]
   workflow_dispatch:
-    inputs:
-      voice:
-        description: "ElevenLabs voice ID to switch to (leave blank to keep the ELEVEN_VOICE setting)"
-        required: false
-        default: ""
 
 concurrency:
   group: deploy-agent
@@ -37,27 +36,21 @@ jobs:
           ELEVEN_API_KEY: ${{ secrets.ELEVEN_API_KEY }}
           REPO_TOKEN: ${{ secrets.REPO_TOKEN }}
           MY_PHONE: ${{ secrets.MY_PHONE }}
-          ELEVEN_VOICE: ${{ inputs.voice || vars.ELEVEN_VOICE || secrets.ELEVEN_VOICE }}
-          ELEVEN_MODEL: ${{ vars.ELEVEN_MODEL || secrets.ELEVEN_MODEL }}
-          TTS_VOICE: ${{ vars.TTS_VOICE || secrets.TTS_VOICE }}
           CALL_HOURS: ${{ vars.CALL_HOURS || secrets.CALL_HOURS }}
           INTERRUPTIONS: ${{ vars.INTERRUPTIONS || secrets.INTERRUPTIONS }}
           NOISE_CANCELLATION: ${{ vars.NOISE_CANCELLATION || secrets.NOISE_CANCELLATION }}
-          AGENT_NAME: ringrise
+          AGENT_NAME: dawnline
           GITHUB_REPO: ${{ github.repository }}
         run: |
           # LiveKit Cloud stores these encrypted and hands them to the agent.
           # Settings always get a value, so deleting a repo variable resets it on
           # LiveKit too (otherwise the old value would stick).
-          ELEVEN_VOICE="${ELEVEN_VOICE:-nPczCjzI2devNBz1zQrb}"
-          ELEVEN_MODEL="${ELEVEN_MODEL:-eleven_v4_turbo}"
-          TTS_VOICE="${TTS_VOICE:-Grayson}"
           CALL_HOURS="${CALL_HOURS:-0-24}"
           INTERRUPTIONS="${INTERRUPTIONS:-on}"
           NOISE_CANCELLATION="${NOISE_CANCELLATION:-on}"
-          echo "Voice $ELEVEN_VOICE ($ELEVEN_MODEL), backup $TTS_VOICE, interruptions $INTERRUPTIONS, noise filter $NOISE_CANCELLATION, call hours $CALL_HOURS"
+          echo "Interruptions $INTERRUPTIONS, noise filter $NOISE_CANCELLATION, call hours $CALL_HOURS (the voice is config.toml [voice])"
           list=""
-          for k in DEEPGRAM_API_KEY ANTHROPIC_API_KEY ELEVEN_API_KEY REPO_TOKEN MY_PHONE ELEVEN_VOICE ELEVEN_MODEL TTS_VOICE CALL_HOURS INTERRUPTIONS NOISE_CANCELLATION AGENT_NAME GITHUB_REPO; do
+          for k in DEEPGRAM_API_KEY ANTHROPIC_API_KEY ELEVEN_API_KEY REPO_TOKEN MY_PHONE CALL_HOURS INTERRUPTIONS NOISE_CANCELLATION AGENT_NAME GITHUB_REPO; do
             v="${!k}"
             if [ -n "$v" ]; then list="${list:+$list,}$k=$v"; fi
           done
@@ -76,7 +69,7 @@ jobs:
       - name: Save livekit.toml (first time only)
         if: steps.first.outputs.create == 'true'
         run: |
-          git config user.name "ringrise"
+          git config user.name "dawnline"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add livekit.toml
           git commit -m "Add livekit.toml for the deployed agent"

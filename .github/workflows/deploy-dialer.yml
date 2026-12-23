@@ -1,0 +1,66 @@
+# Puts the dialer (worker/) on Cloudflare's free plan. It places your daily
+# wake call and the wake-up calls in alarm.toml. Runs by itself when worker/
+# changes; run it by hand (Actions > Deploy dialer > Run workflow) after
+# changing a key.
+name: Deploy dialer
+
+on:
+  push:
+    branches: [main]
+    paths: ["worker/**", ".github/workflows/deploy-dialer.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-dialer
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: worker
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Check for Cloudflare keys
+        id: keys
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets to deploy the dialer (see docs/setup.md)."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+        working-directory: .
+      - uses: actions/checkout@v4
+        if: steps.keys.outputs.ready == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.keys.outputs.ready == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        if: steps.keys.outputs.ready == 'true'
+      - name: Test
+        if: steps.keys.outputs.ready == 'true'
+        run: npm test
+      - name: Deploy
+        if: steps.keys.outputs.ready == 'true'
+        run: npx wrangler deploy --var "GITHUB_REPO:${GITHUB_REPOSITORY}"
+      - name: Hand it its keys
+        if: steps.keys.outputs.ready == 'true'
+        env:
+          LIVEKIT_URL: ${{ secrets.LIVEKIT_URL }}
+          LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
+          LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
+          GITHUB_TOKEN: ${{ secrets.REPO_TOKEN }}
+        run: |
+          # Built in Python so no key ever passes through the shell's command line.
+          python3 -c 'import json, os; print(json.dumps({k: os.environ[k] for k in ("LIVEKIT_URL", "LIVEKIT_API_KEY", "LIVEKIT_API_SECRET", "GITHUB_TOKEN") if os.environ.get(k)}))' \
+            | npx wrangler secret bulk

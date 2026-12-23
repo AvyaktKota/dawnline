@@ -45,11 +45,7 @@ jobs:
           GITHUB_REPO: ${{ github.repository }}
           REPO_TOKEN: ${{ secrets.REPO_TOKEN }}
           ELEVEN_API_KEY: ${{ secrets.ELEVEN_API_KEY }}
-          ELEVEN_VOICE: ${{ vars.ELEVEN_VOICE }}
-          ELEVEN_MODEL: ${{ vars.ELEVEN_MODEL }}
           AGENT_NAME: ""          # auto-join any new room, so the console finds it
-          TTS_VOICE: ${{ vars.TTS_VOICE }}   # optional repo variables; blank = defaults in agent.py
-          TTS_SPEED: ${{ vars.TTS_SPEED }}
           NOISE_CANCELLATION: ${{ vars.NOISE_CANCELLATION }}
           MINUTES_INPUT: ${{ inputs.minutes }}
         run: |
@@ -62,7 +58,7 @@ jobs:
       - name: Save practice transcripts
         if: always()
         run: |
-          git config user.name "ringrise"
+          git config user.name "dawnline"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add transcripts
           if git diff --cached --quiet; then

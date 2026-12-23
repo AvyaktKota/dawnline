@@ -16,7 +16,7 @@ from pathlib import Path
 
 import aiohttp
 
-log = logging.getLogger("ringrise")
+log = logging.getLogger("dawnline")
 ROOT = Path(__file__).resolve().parent
 REPO = os.getenv("GITHUB_REPO") or ""  # owner/name; the Deploy agent workflow sets it
 API = f"https://api.github.com/repos/{REPO}/contents"
@@ -63,7 +63,7 @@ async def write_text(path: str, text: str, message: str) -> bool:
         "message": message,
         "content": base64.b64encode(text.encode("utf-8")).decode("ascii"),
         "branch": "main",
-        "committer": {"name": "ringrise", "email": "41898282+github-actions[bot]@users.noreply.github.com"},
+        "committer": {"name": "dawnline", "email": "41898282+github-actions[bot]@users.noreply.github.com"},
     }
     try:
         async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=15)) as http:

@@ -1,6 +1,6 @@
 # Publishes docs/ (the project website) to the gh-pages branch, which GitHub
-# Pages serves at https://avyaktkota.github.io/ringrise/. Only runs on the main
-# Ringrise repo, not on your private copy.
+# Pages serves at https://avyaktkota.github.io/dawnline/. Only runs on the main
+# Dawnline repo, not on your private copy.
 name: Website
 
 on:
@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   publish:
-    if: github.repository == 'AvyaktKota/ringrise'
+    if: github.repository == 'AvyaktKota/dawnline'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

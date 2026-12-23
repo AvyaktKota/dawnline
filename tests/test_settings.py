@@ -44,3 +44,4 @@ hints = "  'main libby' means Main Library  "
 def test_example_config_loads():
     s = load()
     assert s.name and s.assistant_name
+    assert s.wake_style == "short" and s.wake_time == "8:00 AM"

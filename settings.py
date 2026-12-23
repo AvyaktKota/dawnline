@@ -1,4 +1,4 @@
-"""Loads config.toml (personal, non-secret settings) for the agent and the dialer."""
+"""Loads config.toml (personal, non-secret settings) for the agent."""
 
 from __future__ import annotations
 
@@ -19,7 +19,8 @@ class Settings:
     max_calls_per_day: int = 3
     retry_minutes: int = 10
     callback_minutes: int = 60
-    backup_latest_hour: int = 10
+    wake_style: str = "short"
+    wake_time: str = "8:00 AM"
     keyterms: list[str] = field(default_factory=list)
     hints: str = ""
     assistant_name: str = "Claude"
@@ -28,6 +29,15 @@ class Settings:
     @property
     def tz(self) -> ZoneInfo:
         return ZoneInfo(self.timezone)
+
+
+def _spoken_time(value: object) -> str:
+    """"08:00" -> "8:00 AM"; "off" -> "off"."""
+    try:
+        hh, mm = (int(x) for x in str(value or "08:00").split(":"))
+    except ValueError:
+        return str(value)
+    return f"{hh % 12 or 12}:{mm:02d} {'AM' if hh < 12 else 'PM'}"
 
 
 def load(path: Path = CONFIG_PATH) -> Settings:
@@ -44,7 +54,8 @@ def load(path: Path = CONFIG_PATH) -> Settings:
         max_calls_per_day=max(1, min(int(wake.get("max_calls_per_day", 3)), 6)),
         retry_minutes=max(2, int(wake.get("retry_minutes", 10))),
         callback_minutes=max(5, int(wake.get("callback_minutes", 60))),
-        backup_latest_hour=int(wake.get("backup_latest_hour", 10)),
+        wake_style="normal" if wake.get("style") == "normal" else "short",
+        wake_time=_spoken_time(wake.get("time")),
         keyterms=[str(k) for k in speech.get("keyterms", [])][:100],
         hints=str(speech.get("hints") or "").strip(),
         assistant_name=str(assistant.get("name") or "Claude").strip(),

@@ -1,0 +1,4 @@
+# Wake-up calls, on top of the daily call (config.toml [wake_call] time).
+# The dialer (worker/) reads this file every minute: each alarm calls you every
+# retry_minutes from `time` until you say yes (or "stop calling"), or until `until`.
+# Claude adds alarms here when you ask on a call. Edit or delete them freely.

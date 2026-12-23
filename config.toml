@@ -1,6 +1,8 @@
-# Personal settings for your Ringrise agent. Nothing secret goes here: keys and
-# phone numbers live in GitHub secrets. Change this file, then run the
-# "Deploy agent" workflow so the agent picks it up.
+# Personal settings for your Dawnline agent. Nothing secret goes here: keys and
+# phone numbers live in GitHub secrets.
+#   [wake_call] and alarm.toml: the dialer reads them every minute.
+#   [voice]: read at the start of every call.
+#   Everything else: commit, and the agent redeploys itself.
 
 [you]
 name = "Alex"                       # what the agent calls you
@@ -13,14 +15,26 @@ name = "Claude"            # what the voice calls itself on the phone
 introduce_as_ai = true     # opens with "It's Claude, your AI assistant." Keep this on if anyone else might pick up.
 
 [wake_call]
-# The morning call is started by cron-job.org (see README). These rules decide
-# what happens after that first ring.
-max_calls_per_day = 3     # never more than this many wake calls in one day
+time = "08:00"            # the daily wake call; "off" for none
+# days = ["mon", "tue", "wed", "thu", "fri"]   # default: every day
+calls_enabled = true      # false = no calls at all (the off switch)
+# "short": "Alex, time to wake up. Say yes if you're up." A yes ends it.
+# "normal": it reads you your day and asks what you'll do with it.
+style = "short"
+max_calls_per_day = 3     # never more than this many daily calls
 retry_minutes = 10        # after a missed call (no answer, voicemail, mumbling)
-callback_minutes = 60     # when you say "call me back"
-# The backup GitHub schedule won't start a wake call at or after this hour
-# (GitHub's scheduler can run hours late).
-backup_latest_hour = 10
+callback_minutes = 60     # when you say "call me back" without a time
+
+[voice]
+# Any LiveKit Inference voice, billed to your LiveKit credits (no extra account).
+# Browse Cartesia voices at https://play.cartesia.ai/voices and copy an ID.
+model = "cartesia/sonic-3.6"
+voice = "5cad89c9-d88a-4832-89fb-55f2f16d13d3"   # Brandon: confident, clear, American
+speed = 1.0
+# Optional: an ElevenLabs voice tried first (needs ELEVEN_API_KEY; Voice Library
+# voices need a paid ElevenLabs plan).
+eleven_voice = ""
+eleven_model = "eleven_flash_v2_5"
 
 [speech]
 # Words the speech recognizer should expect: your name, places, classes, work.

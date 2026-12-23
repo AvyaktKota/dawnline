@@ -2,7 +2,7 @@
 One-time phone setup (safe to re-run). Creates or updates, in LiveKit:
   telnyx-out     outbound trunk: the agent calls you through your Telnyx login
   telnyx-in      inbound trunk: calls to the agent's number, from MY_PHONE only
-  ringrise-inbound dispatch rule: each incoming call starts the agent
+  dawnline-inbound dispatch rule: each incoming call starts the agent
 
 Run it from the Actions tab: "Phone setup (one time)". It reads these secrets:
 LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET, TELNYX_SIP_USER,
@@ -21,8 +21,8 @@ from livekit import api
 
 TRUNK_NAME = "telnyx-out"
 IN_TRUNK_NAME = "telnyx-in"
-RULE_NAME = "ringrise-inbound"
-AGENT_NAME = "ringrise"
+RULE_NAME = "dawnline-inbound"
+AGENT_NAME = "dawnline"
 E164 = re.compile(r"^\+1\d{10}$")
 
 

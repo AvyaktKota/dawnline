@@ -1,31 +1,39 @@
-# The agent calls your phone once, right now. The agent itself runs on LiveKit
-# Cloud; this job only asks it to dial and waits for the result.
+# Have the agent call your phone about two minutes from now: this adds a short
+# wake-up call to alarm.toml, and the dialer picks it up. Say yes to end it.
 name: Test call (phone)
 
 on: workflow_dispatch
 
 concurrency:
-  group: dialer
+  group: alarm-file
   cancel-in-progress: false
 
 jobs:
   call:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 5
     permissions:
-      contents: read
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install "livekit-api>=1.2.3" aiohttp
-      - name: Call my phone
-        env:
-          LIVEKIT_URL: ${{ secrets.LIVEKIT_URL }}
-          LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
-          LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CALLS_ENABLED: ${{ vars.CALLS_ENABLED }}
-          CALL_HOURS: ${{ vars.CALL_HOURS }}
-        run: python dial.py --test
+      - name: Add a wake-up call two minutes from now
+        run: |
+          python - <<'PY'
+          import pathlib
+          from datetime import datetime, timedelta
+          import alarms, settings
+          tz = settings.load().tz
+          now = datetime.now(tz)
+          start = (now + timedelta(minutes=2)).replace(second=0, microsecond=0)
+          f = pathlib.Path("alarm.toml")
+          f.write_text(alarms.render(alarms.add(alarms.parse(f.read_text(), tz), start, now, keep_trying=5)))
+          print(f"Test call at {start:%-I:%M %p}")
+          PY
+      - name: Save it
+        run: |
+          git config user.name "dawnline"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Test call" && git pull --rebase -q origin main && git push -q

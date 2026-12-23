@@ -1,0 +1,29 @@
+# Dawnline dialer: a Cloudflare Worker that places your wake-up calls.
+# Deployed by the "Deploy dialer" workflow (or `npx wrangler deploy` from here).
+name = "dawnline-dialer"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = false   # no public URL needed: it runs on its schedule
+
+# Every minute, as a backstop: the dialer also wakes itself exactly when the next call is due.
+[triggers]
+crons = ["* * * * *"]
+
+[[durable_objects.bindings]]
+name = "DIALER"
+class_name = "Dialer"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Dialer"]
+
+[vars]
+GITHUB_REPO = ""          # owner/repo; the deploy workflow fills this in
+AGENT_NAME = "dawnline"
+TRUNK_NAME = "telnyx-out"
+
+# Secrets (the deploy workflow copies them from GitHub secrets; never committed):
+#   LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET, GITHUB_TOKEN
+
+[observability]
+enabled = true

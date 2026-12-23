@@ -5,10 +5,10 @@ ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
 RUN useradd --create-home --uid 10001 appuser
 WORKDIR /home/appuser/app
 
-COPY requirements.txt .
+COPY --chown=appuser:appuser requirements.txt .
 RUN pip install -r requirements.txt
 
-COPY agent.py repo_store.py settings.py config.toml ./
+COPY --chown=appuser:appuser agent.py alarms.py repo_store.py settings.py voice.py config.toml ./
 USER appuser
 # Bake model files (voice activity detection etc.) into the image.
 RUN python agent.py download-files

@@ -4,9 +4,9 @@ name: CI
 
 on:
   push:
-    paths: ["**.py", "tests/**", "pyproject.toml", "requirements.txt", ".github/workflows/ci.yml"]
+    paths: ["**.py", "tests/**", "worker/**", "pyproject.toml", "requirements.txt", ".github/workflows/ci.yml"]
   pull_request:
-    paths: ["**.py", "tests/**", "pyproject.toml", "requirements.txt", ".github/workflows/ci.yml"]
+    paths: ["**.py", "tests/**", "worker/**", "pyproject.toml", "requirements.txt", ".github/workflows/ci.yml"]
   workflow_dispatch:
 
 permissions:
@@ -30,3 +30,21 @@ jobs:
         run: ruff check .
       - name: Test
         run: pytest
+
+  dialer:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Test the scheduling rules
+        run: npm test
+      - name: Build
+        run: npx wrangler deploy --dry-run --outdir dist
