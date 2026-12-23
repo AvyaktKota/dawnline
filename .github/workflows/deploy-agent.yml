@@ -6,7 +6,7 @@ name: Deploy agent
 on:
   push:
     branches: [main]
-    paths: [agent.py, alarms.py, repo_store.py, settings.py, voice.py, config.toml, requirements.txt, Dockerfile]
+    paths: [agent.py, alarms.py, repo_store.py, settings.py, voice.py, config.toml, requirements.txt, Dockerfile, .github/workflows/deploy-agent.yml]
   workflow_dispatch:
 
 concurrency:
@@ -26,10 +26,22 @@ jobs:
       LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
       LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
     steps:
+      - name: Check for LiveKit keys
+        id: keys
+        run: |
+          if [ -z "$LIVEKIT_URL" ] || [ -z "$LIVEKIT_API_KEY" ] || [ -z "$LIVEKIT_API_SECRET" ]; then
+            echo "::warning::Add the LIVEKIT_URL, LIVEKIT_API_KEY and LIVEKIT_API_SECRET secrets to deploy the agent (see docs/setup.md)."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@v4
+        if: steps.keys.outputs.ready == 'true'
 
       - name: Collect the agent's keys
         id: first
+        if: steps.keys.outputs.ready == 'true'
         env:
           DEEPGRAM_API_KEY: ${{ secrets.DEEPGRAM_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -59,7 +71,7 @@ jobs:
           if [ -f livekit.toml ]; then echo "create=false" >> "$GITHUB_OUTPUT"; else echo "create=true" >> "$GITHUB_OUTPUT"; fi
 
       - name: Create the agent (first time only)
-        if: steps.first.outputs.create == 'true'
+        if: steps.keys.outputs.ready == 'true' && steps.first.outputs.create == 'true'
         uses: livekit/deploy-action@v2.12.2
         with:
           OPERATION: create
@@ -67,7 +79,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Save livekit.toml (first time only)
-        if: steps.first.outputs.create == 'true'
+        if: steps.keys.outputs.ready == 'true' && steps.first.outputs.create == 'true'
         run: |
           git config user.name "dawnline"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -77,12 +89,13 @@ jobs:
           git push
 
       - name: Deploy the latest code
-        if: steps.first.outputs.create == 'false'
+        if: steps.keys.outputs.ready == 'true' && steps.first.outputs.create == 'false'
         uses: livekit/deploy-action@v2.12.2
         with:
           OPERATION: deploy
 
       - name: Wait until it's running
+        if: steps.keys.outputs.ready == 'true'
         uses: livekit/deploy-action@v2.12.2
         with:
           OPERATION: status-retry
