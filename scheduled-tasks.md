@@ -101,11 +101,11 @@ STEP 3. Build today's blocks from their plan:
   at a sensible time.
 - <OPTIONAL: meal blocks, e.g. "Food slots through the day: breakfast, lunch,
   dinner, mixing cooking at home and eating out depending on the day.">
-- Title "PLAN: <activity>". Description: "Added by Ringrise planner.
+- Title "PLAN: <activity>". Description: "Added by Dawnline planner.
   Move or delete freely." Popup reminder 10 minutes before.
 - Never overlap classes, deadlines or events they made themselves.
 - Before creating, check today for events whose description starts with
-  "Added by Ringrise planner". If they exist (a re-run), update or skip.
+  "Added by Dawnline planner". If they exist (a re-run), update or skip.
 - Keep it loose: fewer, realistic blocks, no hour-by-hour schedule.
 
 STEP 4. Requests from their notes:
